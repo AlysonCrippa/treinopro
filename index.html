@@ -19,7 +19,7 @@
   --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:dark;
 }
-html{height:100%;box-sizing:border-box;background:var(--bg);overflow:hidden}
+html{height:100%;box-sizing:border-box;background:var(--panel);overflow:hidden}
 *,*::before,*::after{box-sizing:inherit}
 body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 #app{position:fixed;top:0;left:0;right:0;bottom:0;height:var(--appH,auto);display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
@@ -130,7 +130,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
 /* rest dock: a normal flex row at the bottom, never position:fixed */
-.dock{flex:none;background:var(--panel);border-top:1px solid var(--line);padding-top:10px;padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 10px))}
+.dock{flex:none;background:var(--panel);border-top:1px solid var(--line);padding-top:10px;padding-bottom:12px}
 .dock .wrap{display:flex;align-items:center;gap:10px}
 .dock .t{font-family:var(--f-mono);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .dock .t.run{color:var(--amber)}
@@ -166,7 +166,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 
 <div id="app">
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v6</small></h1><div class="today" id="today"></div></div>
+  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v7</small></h1><div class="today" id="today"></div></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="view"><button id="vTreino" class="on">Treino</button><button id="vEdit">Editar</button><button id="vLib">Exercícios</button><button id="vHist">Histórico</button></div>
 </div></header>
@@ -408,7 +408,7 @@ document.addEventListener("gesturestart",e=>e.preventDefault());
 function fitScreen(){try{if(!(navigator.standalone||matchMedia("(display-mode: standalone)").matches))return;
   const land=matchMedia("(orientation: landscape)").matches,h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
   document.documentElement.style.setProperty("--appH",h+"px");document.querySelectorAll("#app,.overlay").forEach(e=>e.style.bottom="auto")}catch(e){}}
-fitScreen();addEventListener("resize",fitScreen);addEventListener("orientationchange",()=>setTimeout(fitScreen,300));
+
 
 render();drawRest();
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{
