@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TreinoPro">
 <meta name="theme-color" content="#0E1116"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{padding:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><title>TreinoPro</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,14 +21,15 @@
 }
 html{height:100%;box-sizing:border-box;background:var(--bg);overflow:hidden}
 *,*::before,*::after{box-sizing:inherit}
-body{height:100%;margin:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 .wrap{width:100%;max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--day);outline-offset:2px}
 input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
 
 /* top */
-.top{flex:none;background:var(--bg);padding-block:10px 10px;border-bottom:1px solid var(--line)}
+.top{flex:none;background:var(--bg);padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px;border-bottom:1px solid var(--line)}
 .brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .brand h1{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.02em;margin:0;text-transform:uppercase}
 .brand h1 span{color:var(--day)}
@@ -129,7 +130,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
 /* rest dock: a normal flex row at the bottom, never position:fixed */
-.dock{flex:none;background:var(--panel);border-top:1px solid var(--line);padding-block:10px}
+.dock{flex:none;background:var(--panel);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .dock .wrap{display:flex;align-items:center;gap:10px}
 .dock .t{font-family:var(--f-mono);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .dock .t.run{color:var(--amber)}
@@ -162,8 +163,9 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;max-width:90%;text-align:center}
 </style>
 
+<div id="app">
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v3</small></h1><div class="today" id="today"></div></div>
+  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v4</small></h1><div class="today" id="today"></div></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="view"><button id="vTreino" class="on">Treino</button><button id="vEdit">Editar</button><button id="vLib">Exercícios</button><button id="vHist">Histórico</button></div>
 </div></header>
@@ -177,6 +179,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
   <div class="ctl"><button class="round" id="restGo" aria-label="Iniciar descanso"></button><span id="goL">Iniciar</span></div>
 </div></div>
 
+</div>
 <div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -402,6 +405,9 @@ if(S.work)wake();
 document.addEventListener("gesturestart",e=>e.preventDefault());
 
 render();drawRest();
-if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+if("serviceWorker" in navigator&&location.protocol==="https:"){try{
+  let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});
+}catch(e){}}
 </script>
 </body></html>
