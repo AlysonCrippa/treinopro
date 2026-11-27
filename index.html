@@ -32,6 +32,8 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 .brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .brand h1{font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.02em;margin:0;text-transform:uppercase}
 .brand h1 span{color:var(--day)}
+.brand .ver{font-family:var(--f-mono);font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0;vertical-align:middle}
+.edhint{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.4}
 .brand .today{color:var(--muted);font-size:13px}
 .tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
 .tab{border-radius:10px;padding:7px 0 6px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
@@ -42,7 +44,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 .tab.on b{color:#fff}.tab.on small{color:#fff;opacity:.85}
 .tab .dot{position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
 .tab.istoday::after{content:"";position:absolute;bottom:-5px;left:35%;right:35%;height:3px;border-radius:2px;background:var(--fg)}
-.view{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.view{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .view button{padding:8px;border-radius:8px;font-weight:600;font-size:13px;color:var(--muted);background:var(--panel)}
 .view button.on{color:var(--fg);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
 
@@ -129,10 +131,12 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 /* rest dock: a normal flex row at the bottom, never position:fixed */
 .dock{flex:none;background:var(--panel);border-top:1px solid var(--line);padding-block:10px}
 .dock .wrap{display:flex;align-items:center;gap:10px}
-.dock .t{font-family:var(--f-mono);font-weight:700;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.dock .t{font-family:var(--f-mono);font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 .dock .t.run{color:var(--amber)}
 .dock .grow{flex:1;min-width:0}
-.round{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#111;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.ctl span{font-size:10px;color:var(--muted);font-weight:600}
+.round{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#111;flex:none}
 .round.sec{background:var(--panel2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);width:48px;height:48px}
 .round svg{width:24px;height:24px}
 
@@ -159,17 +163,18 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>Treino<span>Pro</span></h1><div class="today" id="today"></div></div>
+  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v3</small></h1><div class="today" id="today"></div></div>
   <nav class="tabs" id="tabs"></nav>
-  <div class="view"><button id="vTreino" class="on">Treino</button><button id="vLib">Exercícios</button><button id="vHist">Histórico</button></div>
+  <div class="view"><button id="vTreino" class="on">Treino</button><button id="vEdit">Editar</button><button id="vLib">Exercícios</button><button id="vHist">Histórico</button></div>
 </div></header>
 
 <div class="scroll" id="scroll"><main class="wrap" id="main"></main></div>
 
 <div class="dock"><div class="wrap">
-  <div class="grow"><div class="lbl">Descanso</div><div class="t" id="restT">00:00</div></div>
-  <button class="round sec" id="restReset" aria-label="Zerar descanso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
-  <button class="round" id="restGo" aria-label="Iniciar descanso"></button>
+  <div class="grow"><div class="lbl" id="restL">Descanso</div><div class="t" id="restT">00:00</div></div>
+  <div class="ctl"><button class="round sec" id="restReset" aria-label="Zerar e começar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button><span>Reiniciar</span></div>
+  <div class="ctl"><button class="round sec" id="restStop" aria-label="Parar descanso"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><span>Parar</span></div>
+  <div class="ctl"><button class="round" id="restGo" aria-label="Iniciar descanso"></button><span id="goL">Iniciar</span></div>
 </div></div>
 
 <div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div></div>
@@ -199,7 +204,7 @@ let S={
   done:load("done2",{}), sets:load("sets2",{}),
   hist:load("hist",[]), work:load("work",null),
   rest:load("rest",{run:false,start:0,acc:0}),
-  view:"treino", edit:false, pick:null, libG:"Todos", libQ:""
+  view:"treino", pick:null, libG:"Todos", libQ:""
 };
 save("plan",S.plan);
 const todayIdx=(new Date().getDay()+6)%7; let sel=todayIdx;
@@ -216,9 +221,9 @@ const titleOf=i=>day(i).t||("TREINO "+SHORT[i]);
 function renderTabs(){
   $("tabs").innerHTML=S.plan.map((d,i)=>{
     const rest=isRest(i), n=doneList(i).length, full=!rest&&n>=d.ex.length;
-    return `<button class="tab ${rest?'rest':''} ${i===sel&&S.view==='treino'?'on':''} ${i===todayIdx?'istoday':''}" style="--c:${rest?'#3A4150':COLORS[i]}" data-i="${i}" aria-label="${FULL[i]}">
+    return `<button class="tab ${rest?'rest':''} ${i===sel&&(S.view==='treino'||S.view==='edit')?'on':''} ${i===todayIdx?'istoday':''}" style="--c:${rest?'#3A4150':COLORS[i]}" data-i="${i}" aria-label="${FULL[i]}">
       ${full?'<span class="dot"></span>':''}<b>${SHORT[i]}</b><small>${rest?'off':(d.t?d.t.replace('TREINO ',''):'+')}</small></button>`}).join("");
-  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;S.view="treino";S.pick=null;render(true)});
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;if(S.view!=="edit")S.view="treino";S.pick=null;render(true)});
   $("today").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"short"});
 }
 function ring(p){const r=23,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="${r}" stroke="rgba(255,255,255,.25)"/><circle cx="27" cy="27" r="${r}" stroke="#fff" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" stroke-linecap="round" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-weight="700" font-size="14">${Math.round(p*100)}%</text></svg>`}
@@ -226,28 +231,30 @@ const nSets=e=>{const m=String(e.s).match(/^(\d+)\s*x/i);return m?+m[1]:0};
 const setsDone=(i,e)=>((S.sets[T()]||{})[i+"-"+e.u])||0;
 
 function renderTreino(){
+  const ED=S.view==="edit";
   const d=day(sel); document.documentElement.style.setProperty("--day",isRest(sel)?"#3A4150":COLORS[sel]);
-  if(isRest(sel)){$("main").innerHTML=`<div class="restday"><h2>${FULL[sel]} · Descanso</h2>Dia de recuperação. Próximo treino: <b>${nextTrain()}</b>.<br><button class="btn ghost sm" id="addFirst">+ Montar treino neste dia</button></div>`;
+  if(isRest(sel)&&!ED){$("main").innerHTML=`<div class="restday"><h2>${FULL[sel]} · Descanso</h2>Dia de recuperação. Próximo treino: <b>${nextTrain()}</b>.<br><button class="btn ghost sm" id="addFirst">+ Montar treino neste dia</button></div>`;
     $("addFirst").onclick=()=>startPick(sel,null,null);return}
   const dl=doneList(sel), ex=d.ex, n=ex.filter(e=>dl.includes(e.u)).length, tot=ex.length, w=S.work;
   const clock=w?`<div><div class="lbl">Treino em andamento · ${SHORT[w.day]}</div><div class="t" id="workT">${fmt(Date.now()-w.start)}</div><div class="since">Início às ${new Date(w.start).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</div></div><button class="btn stop" id="workBtn">Finalizar</button>`
     :`<div><div class="lbl">Tempo total de treino</div><div class="t">00:00</div><div class="since">${sel===todayIdx?'Toque em iniciar quando chegar':'Você está vendo outro dia'}</div></div><button class="btn" id="workBtn">Iniciar treino</button>`;
   $("main").innerHTML=`
-   <section class="dayhead"><div><h2>${FULL[sel]}</h2><p>${esc(titleOf(sel))} · ${n} de ${tot} feitos</p></div>${ring(tot?n/tot:0)}</section>
-   ${S.edit?'':`<section class="clock">${clock}</section>`}
+   ${ED?`<div class="edhint">Escolha o dia nos botões acima. Use <b>Trocar</b> para mudar para outra variação (a biblioteca abre com o mesmo grupo muscular), <b>Remover</b> para tirar e as setas para mudar a ordem. Toque na foto para mudar o nome ou as séries.</div>`:''}
+   <section class="dayhead"><div><h2>${ED?'Editando · ':''}${FULL[sel]}</h2><p>${esc(titleOf(sel))} · ${n} de ${tot} feitos</p></div>${ring(tot?n/tot:0)}</section>
+   ${ED?'':`<section class="clock">${clock}</section>`}${ED&&!ex.length?`<div class="restday" style="margin-top:12px">Nenhum exercício neste dia. Toque em adicionar para montar o treino.</div>`:''}
    <section class="list">${ex.map((e,j)=>`
-     <div class="ex ${!S.edit&&dl.includes(e.u)?'done':''}">
+     <div class="ex ${!ED&&dl.includes(e.u)?'done':''}">
        <div class="exrow">
          <button class="anim" data-open="${j}" aria-label="Ver ${esc(e.n)}">${animHTML(e)}</button>
-         <button class="info" data-open="${j}"><div class="grp">${esc(e.g)}</div><div class="nm">${esc(e.n)}</div><div class="sr">${esc(e.s)}${!S.edit&&nSets(e)&&setsDone(sel,e)?` · ${setsDone(sel,e)}/${nSets(e)} séries`:''}</div></button>
-         ${S.edit?'<span></span>':`<button class="chk" data-chk="${e.u}" aria-label="Marcar ${esc(e.n)} como feito"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}
+         <button class="info" data-open="${j}"><div class="grp">${esc(e.g)}</div><div class="nm">${esc(e.n)}</div><div class="sr">${esc(e.s)}${!ED&&nSets(e)&&setsDone(sel,e)?` · ${setsDone(sel,e)}/${nSets(e)} séries`:''}</div></button>
+         ${ED?'<span></span>':`<button class="chk" data-chk="${e.u}" aria-label="Marcar ${esc(e.n)} como feito"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}
        </div>
-       ${S.edit?`<div class="edit"><button data-up="${j}" ${j?'':'disabled'} aria-label="Subir">↑</button><button data-dn="${j}" ${j<ex.length-1?'':'disabled'} aria-label="Descer">↓</button><button data-sw="${j}">Trocar</button><button class="rm" data-rm="${j}">Remover</button></div>`:''}
+       ${ED?`<div class="edit"><button data-up="${j}" ${j?'':'disabled'} aria-label="Subir">↑</button><button data-dn="${j}" ${j<ex.length-1?'':'disabled'} aria-label="Descer">↓</button><button data-sw="${j}">Trocar</button><button class="rm" data-rm="${j}">Remover</button></div>`:''}
      </div>`).join("")}</section>
-   <div class="dayactions">${S.edit
-     ?`<button class="btn ghost" id="addEx">+ Adicionar exercício</button><button class="btn" id="editOff">Concluir edição</button>`
-     :`<button class="btn ghost" id="editOn">Editar treino</button>`}</div>
-   ${S.edit?`<div class="dayactions"><button class="btn ghost sm" id="reset">Restaurar treino original de ${SHORT[sel]}</button></div>`:''}`;
+   <div class="dayactions">${ED
+     ?`<button class="btn" id="addEx">+ Adicionar exercício da biblioteca</button>`
+     :`<button class="btn ghost" id="editOn">Editar este treino</button>`}</div>
+   ${ED?`<div class="dayactions"><button class="btn ghost sm" id="reset">Restaurar treino original de ${SHORT[sel]}</button></div>`:''}`;
   const q=s=>$("main").querySelectorAll(s);
   if($("workBtn"))$("workBtn").onclick=toggleWork;
   q("[data-chk]").forEach(b=>b.onclick=()=>toggleDone(sel,b.dataset.chk));
@@ -256,8 +263,7 @@ function renderTreino(){
   q("[data-dn]").forEach(b=>b.onclick=()=>move(+b.dataset.dn,1));
   q("[data-sw]").forEach(b=>b.onclick=()=>{const e=ex[+b.dataset.sw];startPick(sel,e.u,e.g)});
   q("[data-rm]").forEach(b=>b.onclick=()=>{const k=+b.dataset.rm,e=ex[k];ex.splice(k,1);savePlan();render();toast(`${e.n} removido de ${SHORT[sel]}`)});
-  if($("editOn"))$("editOn").onclick=()=>{S.edit=true;render()};
-  if($("editOff"))$("editOff").onclick=()=>{S.edit=false;render()};
+  if($("editOn"))$("editOn").onclick=()=>{S.view="edit";render(true)};
   if($("addEx"))$("addEx").onclick=()=>startPick(sel,null,null);
   if($("reset"))$("reset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent="Toque de novo para confirmar";b.classList.add("stop");return}
     S.plan[sel]=defaultPlan()[sel];savePlan();render();toast("Treino original restaurado")};
@@ -293,14 +299,14 @@ function renderLib(){
   $("q").oninput=e=>{S.libQ=e.target.value;const pos=e.target.selectionStart;renderLib();const n=$("q");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}};
   $("main").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.libG=b.dataset.g;renderLib()});
   $("main").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const e=L[+b.dataset.k];p?applyPick(e):openLib(e)});
-  if($("pkCancel"))$("pkCancel").onclick=()=>{const d=p.d;S.pick=null;S.view="treino";sel=d;render(true)};
+  if($("pkCancel"))$("pkCancel").onclick=()=>{const d=p.d;S.pick=null;S.view="edit";sel=d;render(true)};
   $("newEx").onclick=openNew;
 }
 function applyPick(e){
   const p=S.pick,ex=day(p.d).ex,item={u:uid(),i:e.i,n:e.n,g:e.g,s:e.s||defSets(e.g)};
   if(p.u){const k=ex.findIndex(x=>x.u===p.u);if(k>=0){item.s=ex[k].s;ex[k]=item}}else ex.push(item);
   if(!day(p.d).t)day(p.d).t="TREINO "+SHORT[p.d];
-  savePlan();precache(e);sel=p.d;S.pick=null;S.view="treino";S.edit=true;render(true);toast(p.u?"Exercício trocado":"Exercício adicionado");
+  savePlan();precache(e);sel=p.d;S.pick=null;S.view="edit";render(true);toast(p.u?"Exercício trocado":"Exercício adicionado");
 }
 const defSets=g=>g==="Panturrilha"?"4 x 15-20":g==="Abdômen"?"3 x 15":g==="Lombar"?"3 x 15":"3 x 12";
 function addTo(e,d){
@@ -337,13 +343,13 @@ function openEx(j){
   const d=day(sel),e=d.ex[j],k=nSets(e),t=T(),key=sel+"-"+e.u,v=setsDone(sel,e),done=doneList(sel).includes(e.u);
   sheet(`<div class="anim">${animHTML(e,1)}</div>
    <div class="grp" style="margin-top:12px">${esc(e.g)} · ${FULL[sel]}</div><h3>${esc(e.n)}</h3><div class="sr" style="font-size:14px">${esc(e.s)}</div>
-   ${S.edit?`<div class="field"><label for="en">Nome (para a sua variação)</label><input id="en" value="${esc(e.n)}" autocomplete="off"></div>
+   ${S.view==="edit"?`<div class="field"><label for="en">Nome (para a sua variação)</label><input id="en" value="${esc(e.n)}" autocomplete="off"></div>
      <div class="field"><label for="es">Séries x repetições</label><input id="es" value="${esc(e.s)}" autocomplete="off"></div>
      <div class="row"><button class="btn ghost" id="shClose">Cancelar</button><button class="btn" id="eSave">Salvar</button></div>`
    :`${k?`<div class="note">Toque nas séries conforme for fazendo:</div><div class="sets">${Array.from({length:k},(_,x)=>`<button class="set ${x<v?'on':''}" data-s="${x+1}">${x+1}</button>`).join("")}</div>`:''}
      <div class="row"><button class="btn ghost" id="shClose">Fechar</button><button class="btn" id="shDone">${done?'Desmarcar':'Marcar como feito'}</button></div>`}`);
   $("shClose").onclick=closeSheet;
-  if(S.edit){$("eSave").onclick=()=>{e.n=$("en").value.trim()||e.n;e.s=$("es").value.trim()||e.s;savePlan();closeSheet();render();toast("Exercício atualizado")};return}
+  if(S.view==="edit"){$("eSave").onclick=()=>{e.n=$("en").value.trim()||e.n;e.s=$("es").value.trim()||e.s;savePlan();closeSheet();render();toast("Exercício atualizado")};return}
   $("sheetIn").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{
     const s=+b.dataset.s;S.sets[t]=S.sets[t]||{};S.sets[t][key]=(S.sets[t][key]===s)?s-1:s;save("sets2",S.sets);
     if(S.sets[t][key]===k&&!doneList(sel).includes(e.u))toggleDone(sel,e.u);else render();openEx(j)});
@@ -366,20 +372,26 @@ function renderHist(){
 
 function render(top){
   renderTabs();
-  ["vTreino","vLib","vHist"].forEach((id,k)=>$(id).classList.toggle("on",S.view===["treino","lib","hist"][k]));
-  S.view==="treino"?renderTreino():S.view==="lib"?renderLib():renderHist();
+  ["vTreino","vEdit","vLib","vHist"].forEach((id,k)=>$(id).classList.toggle("on",S.view===["treino","edit","lib","hist"][k]));
+  (S.view==="treino"||S.view==="edit")?renderTreino():S.view==="lib"?renderLib():renderHist();
   if(top)$("scroll").scrollTop=0;
 }
 $("vTreino").onclick=()=>{S.view="treino";S.pick=null;render(true)};
+$("vEdit").onclick=()=>{S.view="edit";S.pick=null;render(true)};
 $("vLib").onclick=()=>{S.view="lib";S.pick=null;S.libG="Todos";render(true)};
 $("vHist").onclick=()=>{S.view="hist";S.pick=null;render(true)};
 
 /* rest stopwatch (free) */
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const restMs=()=>S.rest.acc+(S.rest.run?Date.now()-S.rest.start:0);
-function drawRest(){$("restT").textContent=fmt(restMs());$("restT").classList.toggle("run",S.rest.run);const g=S.rest.run?PAUSE:PLAY;if($("restGo").dataset.s!==String(S.rest.run)){$("restGo").innerHTML=g;$("restGo").dataset.s=String(S.rest.run)}$("restGo").setAttribute("aria-label",S.rest.run?"Pausar descanso":"Iniciar descanso")}
-$("restGo").onclick=()=>{const r=S.rest;if(r.run){r.acc+=Date.now()-r.start;r.run=false}else{r.start=Date.now();r.run=true}save("rest",r);drawRest()};
-$("restReset").onclick=()=>{const r=S.rest;r.acc=0;r.start=Date.now();save("rest",r);drawRest()};
+function drawRest(){const r=S.rest;$("restT").textContent=fmt(restMs());$("restT").classList.toggle("run",r.run);
+  $("restL").textContent=r.run?"Descanso":r.stopped?"Descanso · parado":r.acc?"Descanso · pausado":"Descanso";
+  if($("restGo").dataset.s!==String(r.run)){$("restGo").innerHTML=r.run?PAUSE:PLAY;$("restGo").dataset.s=String(r.run)}
+  $("goL").textContent=r.run?"Pausar":(r.acc&&!r.stopped?"Continuar":"Iniciar");$("restGo").setAttribute("aria-label",$("goL").textContent+" descanso")}
+const saveRest=()=>{save("rest",S.rest);drawRest()};
+$("restGo").onclick=()=>{const r=S.rest;if(r.run){r.acc+=Date.now()-r.start;r.run=false}else{if(r.stopped){r.acc=0;r.stopped=false}r.start=Date.now();r.run=true}saveRest()};
+$("restStop").onclick=()=>{const r=S.rest;if(r.run){r.acc+=Date.now()-r.start;r.run=false}r.stopped=true;saveRest()};
+$("restReset").onclick=()=>{const r=S.rest;r.acc=0;r.start=Date.now();r.run=true;r.stopped=false;saveRest()};
 setInterval(()=>{drawRest();const w=$("workT");if(w&&S.work)w.textContent=fmt(Date.now()-S.work.start)},250);
 let lastDay=T();setInterval(()=>{if(T()!==lastDay){lastDay=T();render()}},60000);
 
