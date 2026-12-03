@@ -166,7 +166,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel2);border:1px so
 
 <div id="app">
 <header class="top"><div class="wrap">
-  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v7</small></h1><div class="today" id="today"></div></div>
+  <div class="brand"><h1>Treino<span>Pro</span> <small class="ver">v8</small></h1><div class="today" id="today"></div></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="view"><button id="vTreino" class="on">Treino</button><button id="vEdit">Editar</button><button id="vLib">Exercícios</button><button id="vHist">Histórico</button></div>
 </div></header>
@@ -394,7 +394,7 @@ function drawRest(){const r=S.rest;$("restT").textContent=fmt(restMs());$("restT
   $("goL").textContent=r.run?"Pausar":(r.acc&&!r.stopped?"Continuar":"Iniciar");$("restGo").setAttribute("aria-label",$("goL").textContent+" descanso")}
 const saveRest=()=>{save("rest",S.rest);drawRest()};
 $("restGo").onclick=()=>{const r=S.rest;if(r.run){r.acc+=Date.now()-r.start;r.run=false}else{if(r.stopped){r.acc=0;r.stopped=false}r.start=Date.now();r.run=true}saveRest()};
-$("restStop").onclick=()=>{const r=S.rest;if(r.run){r.acc+=Date.now()-r.start;r.run=false}r.stopped=true;saveRest()};
+$("restStop").onclick=()=>{const r=S.rest;r.run=false;r.acc=0;r.stopped=false;saveRest()};
 $("restReset").onclick=()=>{const r=S.rest;r.acc=0;r.start=Date.now();r.run=true;r.stopped=false;saveRest()};
 setInterval(()=>{drawRest();const w=$("workT");if(w&&S.work)w.textContent=fmt(Date.now()-S.work.start)},250);
 let lastDay=T();setInterval(()=>{if(T()!==lastDay){lastDay=T();render()}},60000);
